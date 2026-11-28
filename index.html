@@ -1,57 +1,28 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aqua Pro - Supervisor y Operadores</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#e8f1f8;color:#123}
-header{background:#154a7a;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
-nav{display:flex;gap:6px;overflow:auto;background:#0f3a61;padding:8px}nav button{background:#1e6bb8;color:#fff;border:0;padding:9px;border-radius:6px;white-space:nowrap}
-main{padding:12px;max-width:1100px;margin:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.card,.box{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px #0002;margin:8px 0}
-.badge{padding:3px 8px;border-radius:12px;color:#fff;font-size:11px}.n{background:#22c55e}.p{background:#f59e0b}.a{background:#ef4444}.pend{background:#f59e0b}.ok{background:#22c55e}.rej{background:#ef4444}
-input,select,textarea{width:100%;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:6px}
-.btn{background:#1677ff;color:#fff;border:0;padding:10px;border-radius:6px;width:100%;margin:4px 0}.btn2{background:#22c55e}.btn3{background:#ef4444}.btn4{background:#f59e0b}
-table{width:100%;border-collapse:collapse;font-size:12px}th{background:#154a7a;color:#fff;padding:6px}td{padding:6px;border-bottom:1px solid #ddd;text-align:center}
-canvas{height:150px!important;width:100%!important}.login{max-width:400px;margin:40px auto}
-</style></head><body>
-<header><b>💧 Aqua Pro Control Total</b><span id="usuarioActual"></span></header>
+<title>Aqua Pro - Reporte Diario</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#e8f1f8;color:#123}header{background:#154a7a;color:#fff;padding:12px;display:flex;justify-content:space-between}nav{display:flex;gap:6px;overflow:auto;background:#0f3a61;padding:8px}nav button{background:#1e6bb8;color:#fff;border:0;padding:9px;border-radius:6px;white-space:nowrap}main{padding:12px;max-width:1200px;margin:auto}.box,.card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px #0002;margin:8px 0}input,select{width:100%;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:6px}.btn{background:#1677ff;color:#fff;border:0;padding:10px;border-radius:6px;width:100%;margin:4px 0}.g{background:#22c55e}.r{background:#ef4444}.y{background:#f59e0b}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#2f80ed;color:#fff;padding:6px}td{padding:5px;border-bottom:1px solid #ddd;text-align:center}.badge{padding:2px 7px;border-radius:10px;color:#fff;font-size:11px}.pend{background:#f59e0b}.ok{background:#22c55e}.rej{background:#ef4444}canvas{height:160px!important}.login{max-width:400px;margin:40px auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}</style></head><body>
+<header><b>💧 Aqua Pro - Reporte Diario</b><span id="who"></span></header>
+<div id="login" class="login box"><h2>🔐 Iniciar Sesión</h2><input id="user" placeholder="Usuario"><input id="pass" type="password" placeholder="Clave"><button class="btn g" onclick="login()">Entrar</button><p><small>Supervisor: <b>supervisor / 1234</b><br>Operador Salmofood: <b>op1 / 1234</b></small></p></div>
+<div id="app" style="display:none"><nav id="menu"></nav><main>
 
-<div id="login" class="login box">
-<h2>🔐 Iniciar Sesión</h2>
-<input id="user" placeholder="Usuario"><input id="pass" type="password" placeholder="Clave">
-<button class="btn btn2" onclick="login()">Entrar</button>
-<p><small><b>Supervisor:</b> usuario <b>supervisor</b> / clave <b>1234</b><br><b>Operador ejemplo:</b> usuario <b>op1</b> / clave <b>1234</b></small></p>
-</div>
+<section id="panel"><h2>Panel Supervisor</h2><div id="cards"></div><div class="box"><h3>Análisis Aprobados</h3><div style="overflow:auto"><table><thead><tr><th>Planta</th><th>Fecha</th><th>Hora</th><th>Turno</th><th>Punto</th><th>Cloro</th><th>pH</th><th>T°C</th><th>DQO</th><th>Cloruros</th><th>Turbidez</th><th>Obs</th></tr></thead><tbody id="tbody"></tbody></table></div></div></section>
 
-<div id="app" style="display:none">
-<nav id="menu"></nav><main>
+<section id="plantas" style="display:none"><h2>🏭 Plantas y Operadores</h2><div class="box"><input id="pNombre" placeholder="Nombre planta"><button class="btn g" onclick="addPlanta()">+ Agregar Planta</button></div><div id="listaPlantas"></div></section>
 
-<section id="panel"><h2>Panel de Supervisor</h2><div class="cards" id="cards"></div>
-<div class="box"><h3>Últimos datos aprobados</h3><table><thead><tr><th>Planta</th><th>Operador</th><th>DQO</th><th>pH</th><th>Cloruros</th><th>Estado</th></tr></thead><tbody id="tbody"></tbody></table></div></section>
+<section id="analisis" style="display:none"><h2>🧪 Análisis PTAS / RILES</h2><div class="box">
+<select id="aTipo"><option>PTAS</option><option>RILES</option></select>
+<div class="grid"><input id="aFecha" type="date"><input id="aHora" type="time"><select id="aTurno"><option>1</option><option>2</option><option>3</option></select>
+<select id="aPunto"><option>RECIRCULACION</option><option>ECUALIZADOR</option><option>REACTOR ANAEROBICO</option><option>REACTOR BIOLOGICO AEROBICO</option><option>SALIDA CAMARA DECLORACION</option><option>LINEA 1</option><option>LINEA 2</option><option>LINEA 3</option><option>LINEA 3 Y 4</option><option>SALIDA DE PLANTA PROCESO</option><option>ENTRADA PRETRATAMIENTO</option><option>DESCARGA FINAL</option><option>MANTO DE LODO</option><option>SALIDA CONDENSADO</option></select></div>
+<div class="grid"><input id="aCloro" type="number" step="0.01" placeholder="Cloro libre mg/l"><input id="aSed" type="number" placeholder="S. Sedimentables ml/l"><input id="aPh" type="number" step="0.1" placeholder="pH"><input id="aTemp" type="number" step="0.1" placeholder="T °C"><input id="aOd" type="number" step="0.1" placeholder="OD mg/l"><input id="aDqo" type="number" placeholder="DQO mg/l"><input id="aCl" type="number" placeholder="Cloruros mg/l"><input id="aManto" type="number" placeholder="Manto de Lodos"><input id="aNit" type="number" step="0.1" placeholder="Nitrógeno mg/l"><input id="aNitA" type="number" step="0.1" placeholder="Nitrógeno Amoniacal mg/l"><input id="aTurb" type="number" step="0.1" placeholder="Turbidez NTU"></div>
+<input id="aObs" placeholder="Observaciones"><button class="btn g" onclick="enviarAnalisis()">📤 Enviar a Supervisor</button></div><h3>Mis envíos</h3><div id="misEnvios"></div></section>
 
-<section id="plantas" style="display:none"><h2>🏭 Plantas y Operadores</h2><div class="box">
-<input id="pNombre" placeholder="Nombre de la planta"><button class="btn btn2" onclick="agregarPlanta()">+ Agregar Planta</button></div>
-<div id="listaPlantas"></div></section>
+<section id="aprob" style="display:none"><h2>✅ Aprobaciones</h2><div id="listaAprob"></div></section>
 
-<section id="enviar" style="display:none"><h2>📤 Enviar Datos a Supervisor</h2><div class="box">
-<input id="fFecha" type="date"><input id="fCaudal" type="number" placeholder="Caudal m3/h"><input id="fTemp" type="number" placeholder="Temperatura °C">
-<input id="fDqo" type="number" placeholder="DQO mg/L"><input id="fPh" type="number" step="0.1" placeholder="pH"><input id="fCl" type="number" placeholder="Cloruros mg/L">
-<select id="fEstado"><option>Normal</option><option>Precaución</option><option>Alerta</option></select>
-<input id="fTxt" placeholder="Observación: Ej. Operación normal">
-<button class="btn btn2" onclick="enviarDatos()">📤 Enviar para Aprobación</button></div>
-<h3>Mis envíos</h3><div id="misEnvios"></div></section>
+<section id="sed" style="display:none"><h2>Sedimentación</h2><div class="box"><input id="sFecha" type="date"><select id="sTurno"><option>1</option><option>2</option><option>3</option></select><input id="sMin" type="number" placeholder="Minutos"><input id="sRiles" type="number" placeholder="ML RILES"><input id="sPtas" type="number" placeholder="ML PTAS"><button class="btn g" onclick="addSimple('sed')">Guardar</button></div><div id="listaSed"></div></section>
 
-<section id="aprobaciones" style="display:none"><h2>✅ Aprobaciones Pendientes</h2><div id="listaAprob"></div></section>
+<section id="cons" style="display:none"><h2>Ingreso Consumibles</h2><div class="box"><input id="cFecha" type="date"><input id="cDesc" placeholder="Descripción"><input id="cUnd" placeholder="Unidad"><input id="cCant" type="number" placeholder="Cantidad"><input id="cResp" placeholder="Responsable"><button class="btn g" onclick="addSimple('cons')">Guardar</button></div><div id="listaCons"></div></section>
 
-<section id="graficos" style="display:none"><h2>📊 Gráficos (Solo Supervisor)</h2><div class="box">
-<select id="tipo" onchange="dibujar()"><option value="line">Líneas</option><option value="bar">Barras</option><option value="pie">Torta</option></select>
-<b>DQO</b><canvas id="c1"></canvas><b>pH</b><canvas id="c2"></canvas><b>Cloruros</b><canvas id="c3"></canvas></div></section>
+<section id="quim" style="display:none"><h2>Stock Químicos</h2><div class="box"><input id="qFecha" type="date"><input id="qGuia" placeholder="Guía"><input id="qProd" placeholder="Químico (Hipoclorito, Cal apagada...)"><input id="qCant" placeholder="Cantidad (200 KG, 1000 kg...)"><input id="qResp" placeholder="Responsable"><button class="btn g" onclick="addSimple('quim')">Guardar</button></div><div id="listaQuim"></div></section>
 
-</main></div>
-<script>
-let db=JSON.parse(localStorage.getItem('aquaDB')||'null');
-if(!db){db={plantas:[
-{nombre:"Salmofood Planta 1",operadores:[{nombre:"Operador 1",user:"op1",pass:"1234"},{nombre:"Operador 2",user:"op2",pass:"1234"},{nombre:"Operador 3",user:"op3",pass:"1234"},{nombre:"Operador 4",user:"op4",pass:"1234"}]},
-{nombre:"Salmofood Planta 2",operadores:[{nombre:"Operador 1",user:"s2op1",pass:"1234"},{nombre:"Operador 2",user:"s2op2",pass:"1234"},{nombre:"Operador 3",user:"s2op3",pass:"1234"},{nombre:"Operador 4",user:"s2op4",pass:"1234"}]},
-{nombre:"Invermar",operadores:[{nombre:"Operador 1",user:"inv1",pass:"1234"},{nombre:"Operador 2",user:"inv2",pass:"1234"},{nombre:"Operador 3",user:"inv3",pass:"1234"},{nombre:"Operador 4",user:"inv4",pass:"1234"}]},
-{nombre:"Abic",operadores:[{nombre:"Operador 1",user:"abic1",pass:"1234"},{nombre:"Operador 2",user:"abic2",pass:"1234"},{nombre:"Operador 3",user:"abic3",pass:"1234"},{nombre:"Operador 4",user:"abic4",pass:"1234"}]},
-{nombre:"Vitapro AS",operadores:[
+<section id="herr" style="display:none"><h2>Stock Herramientas</h2><div class="box"><input id="hNom" placeholder="Herramienta">
