@@ -3,21 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AquaPro</title>
+<title>AquaPro RILES</title>
 <style>
-body{font-family:Arial;background:#eaf6ff;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;margin:0;padding:20px;box-sizing:border-box}
-.card{background:white;padding:25px;border-radius:15px;width:100%;max-width:420px;box-shadow:0 4px 15px rgba(0,0,0,.1);text-align:center}
-h2{color:#007bff}
-input{width:100%;padding:14px;margin:10px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+body{font-family:Arial;background:#eaf6ff;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;margin:0;padding:15px;box-sizing:border-box}
+.card{background:white;padding:20px;border-radius:15px;width:100%;max-width:450px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
+h2,h3{color:#007bff;text-align:center}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 button{width:100%;padding:14px;background:#007bff;color:white;border:none;border-radius:10px;font-size:16px;margin-top:8px}
 .btn2{background:#28a745}
-#err{color:red}
-.cliente{background:#f1f8ff;padding:12px;margin:10px 0;border-radius:10px;text-align:left}
+#err{color:red;text-align:center}
+.item{background:#f1f8ff;padding:12px;margin:10px 0;border-radius:10px;text-align:left;font-size:14px}
+label{font-weight:bold;font-size:14px}
 </style>
 </head>
 <body>
 <div class="card" id="loginBox">
-<h2>AquaPro - Iniciar Sesion</h2>
+<h2>AquaPro - RILES</h2>
 <input type="text" id="user" placeholder="Usuario">
 <input type="password" id="pass" placeholder="Clave">
 <button onclick="doLogin()">Entrar</button>
@@ -25,48 +26,77 @@ button{width:100%;padding:14px;background:#007bff;color:white;border:none;border
 </div>
 
 <div class="card" id="panelBox" style="display:none">
-<h2>Bienvenido a AquaPro</h2>
-<p>Clientes</p>
-<input type="text" id="nombre" placeholder="Nombre del cliente">
-<input type="tel" id="telefono" placeholder="Telefono">
-<button class="btn2" onclick="guardarCliente()">Guardar Cliente</button>
-<p id="msg" style="color:green"></p>
+<h2>Control Diario RILES</h2>
+
+<label>Fecha</label>
+<input type="date" id="fecha">
+<label>Planta / Cliente</label>
+<input type="text" id="planta" placeholder="Nombre de la planta">
+<label>Caudal (m3/dia)</label>
+<input type="number" id="caudal" placeholder="Ej: 120">
+<label>pH Entrada</label>
+<input type="number" step="0.1" id="phIn" placeholder="Ej: 7.2">
+<label>pH Salida</label>
+<input type="number" step="0.1" id="phOut" placeholder="Ej: 7.0">
+<label>Temperatura (°C)</label>
+<input type="number" step="0.1" id="temp" placeholder="Ej: 18">
+<label>Coagulante (L/dia)</label>
+<input type="number" step="0.1" id="coag" placeholder="Dosis">
+<label>Floculante (L/dia)</label>
+<input type="number" step="0.1" id="floc" placeholder="Dosis">
+<label>Observaciones</label>
+<textarea id="obs" placeholder="Novedades del turno"></textarea>
+
+<button class="btn2" onclick="guardarControl()">Guardar Control Diario</button>
+<p id="msg" style="color:green;text-align:center"></p>
+
+<h3>Historial</h3>
 <div id="lista"></div>
 <button onclick="location.reload()">Salir</button>
 </div>
 
 <script>
+document.getElementById('fecha').valueAsDate=new Date();
 function doLogin(){
   var u=document.getElementById('user').value.trim();
   var p=document.getElementById('pass').value.trim();
   if(u=='supervisor' && p=='admin123'){
     document.getElementById('loginBox').style.display='none';
     document.getElementById('panelBox').style.display='block';
-    mostrarClientes();
+    mostrar();
   } else {
     document.getElementById('err').innerText='Usuario o clave incorrecta';
   }
 }
-function guardarCliente(){
-  var n=document.getElementById('nombre').value.trim();
-  var t=document.getElementById('telefono').value.trim();
-  if(n=='' || t==''){
-    document.getElementById('msg').innerText='Escribe nombre y telefono';
+function guardarControl(){
+  var planta=document.getElementById('planta').value.trim();
+  if(planta==''){
+    document.getElementById('msg').innerText='Escribe la planta';
     return;
   }
-  var clientes=JSON.parse(localStorage.getItem('clientes')||'[]');
-  clientes.push({nombre:n,telefono:t});
-  localStorage.setItem('clientes',JSON.stringify(clientes));
-  document.getElementById('nombre').value='';
-  document.getElementById('telefono').value='';
-  document.getElementById('msg').innerText='Cliente guardado correctamente';
-  mostrarClientes();
+  var reg={
+    fecha:document.getElementById('fecha').value,
+    planta:planta,
+    caudal:document.getElementById('caudal').value,
+    phIn:document.getElementById('phIn').value,
+    phOut:document.getElementById('phOut').value,
+    temp:document.getElementById('temp').value,
+    coag:document.getElementById('coag').value,
+    floc:document.getElementById('floc').value,
+    obs:document.getElementById('obs').value
+  };
+  var datos=JSON.parse(localStorage.getItem('controles')||'[]');
+  datos.push(reg);
+  localStorage.setItem('controles',JSON.stringify(datos));
+  document.getElementById('msg').innerText='Control guardado correctamente';
+  mostrar();
 }
-function mostrarClientes(){
-  var clientes=JSON.parse(localStorage.getItem('clientes')||'[]');
+function mostrar(){
+  var datos=JSON.parse(localStorage.getItem('controles')||'[]');
   var html='';
-  for(var i=0;i<clientes.length;i++){
-    html+='<div class="cliente"><b>'+clientes[i].nombre+'</b><br>'+clientes[i].telefono+'</div>';
+  for(var i=datos.length-1;i>=0;i--){
+    var d=datos[i];
+    html+='<div class="item"><b>'+d.planta+'</b> - '+d.fecha+'<br>Caudal: '+d.caudal+' m3/d<br>pH In: '+d.phIn+' | pH Out: '+d.phOut+' | Temp: '+d.temp+'°C<br>Coag: '+d.coag+' L | Floc: '+d.floc+' L<br>'+d.obs+'</div>';
   }
   document.getElementById('lista').innerHTML=html;
 }
