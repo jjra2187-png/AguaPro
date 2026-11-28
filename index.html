@@ -1,24 +1,66 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AquaTreatment</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><style>body{font-family:Arial;margin:0;background:#eef2f7}.side{background:#1e3a5f;color:#fff;padding:15px}.main{padding:15px}.card{background:#fff;padding:15px;border-radius:12px;margin:10px 0}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;padding:10px;border-radius:8px;margin:3px}.ok{background:#16a34a}.no{background:#dc2626}.sec{background:#64748b}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #ddd;padding:5px}</style></head><body>
-<div id="loginBox" class="card"><h2>AquaTreatment</h2><input id="txtUser" placeholder="Usuario"><input id="txtPass" type="password" placeholder="Clave"><button onclick="entrar()">Entrar</button><p>Supervisor: supervisor / 1234<br>Operador: javier / 1234</p></div>
-<div id="appBox" style="display:none"><div class="side"><b id="who"></b><br><button onclick="view('dash')">Panel</button><button onclick="view('nuevo')">Nuevo</button><button onclick="view('lista')">Registros</button><span id="supMenu"><button onclick="view('users')">Operadores</button><button onclick="view('cfg')">Alertas</button><button onclick="view('rep')">Informe</button></span></div>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AguaPro</title>
+<style>
+body{font-family:Arial;background:#eef6fb;margin:0}
+.card{background:#fff;margin:15px;padding:15px;border-radius:12px;box-shadow:0 2px 8px #0002}
+input,button,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box}
+button{background:#0288d1;color:#fff;border:none;font-weight:bold}
+.nav{display:flex;gap:5px;flex-wrap:wrap;background:#01579b;padding:10px}
+.nav button{width:auto;background:#0288d1}
+h2,h3{color:#01579b;text-align:center}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px;font-size:13px}
+</style></head><body>
+
+<div id="loginBox" class="card"><h2>AguaPro</h2>
+<input id="u" placeholder="Usuario"><input id="p" type="password" placeholder="Clave">
+<button onclick="login()">Entrar</button><p id="err" style="color:red"></p></div>
+
+<div id="appBox" style="display:none">
+<div class="nav">
+<button onclick="show('dash')">Dashboard</button>
+<button onclick="show('nuevo')">Nuevo Registro</button>
+<button onclick="show('lista')">Registros</button>
+<button onclick="show('users')">Usuarios</button>
+<button onclick="show('cfg')">Configuracion</button>
+<button onclick="show('rep')">Reporte</button>
+<button onclick="location.reload()">Salir</button>
+</div>
 <div class="main">
-<div id="dash" class="v card"><h3>Graficos</h3><select id="param" onchange="draw()"><option value="phFinal">pH Final</option><option value="dqoFinal">DQO</option><option value="tempEc">Temperatura</option><option value="sol30">Solidos 30</option><option value="sol60">Solidos 60</option><option value="volTratado">Volumen Tratado</option></select><select id="tipo" onchange="draw()"><option value="bar">Barras</option><option value="line">Lineas</option></select><canvas id="ch"></canvas></div>
-<div id="nuevo" class="v card" style="display:none"><h3>Nuevo Registro</h3><select id="planta"><option>Vitapro AS</option><option>Vitapro RILes</option></select><input id="fecha" type="date"><select id="turno"><option>Dia</option><option>Noche</option></select><h4>Volumen m3</h4><input id="reactorIni" type="number" placeholder="Reactor Inicio"><input id="reactorFin" type="number" placeholder="Reactor Fin"><h4>Mediciones</h4><input id="phFinal" type="number" step="0.1" placeholder="pH Descarga Final"><input id="dqoFinal" type="number" placeholder="DQO Final"><input id="tempEc" type="number" placeholder="Temperatura Ecualizador"><h4>Solidos</h4><input id="sol30" type="number" placeholder="30 min"><input id="sol60" type="number" placeholder="60 min"><button class="sec" onclick="save('Borrador')">Borrador</button><button onclick="save('Enviado')">Enviar</button></div>
-<div id="lista" class="v card" style="display:none"><h3>Registros</h3><div id="rows"></div></div>
-<div id="users" class="v card" style="display:none"><h3>Agregar Operador</h3><input id="nu" placeholder="Usuario"><input id="np" placeholder="Clave"><input id="nn" placeholder="Nombre"><button onclick="addUser()">Agregar</button></div>
-<div id="cfg" class="v card" style="display:none"><h3>Alertas</h3><label>pH min</label><input id="c1" type="number" value="6"><label>pH max</label><input id="c2" type="number" value="10"><label>Temp max</label><input id="c3" type="number" value="35"><label>Solidos 30</label><input id="c4" type="number" value="400"><label>Solidos 60</label><input id="c5" type="number" value="500"><button onclick="saveCfg()">Guardar</button></div>
-<div id="rep" class="v card" style="display:none"><h3>Informe</h3><button onclick="window.print()">Imprimir/PDF</button><div id="repT"></div></div>
+<div id="dash" class="v card"><h3>Graficos</h3><canvas id="chart"></canvas><div id="kpis"></div></div>
+
+<div id="nuevo" class="v card" style="display:none"><h3>Nuevo Registro</h3>
+<input id="fecha" type="date"><input id="planta" placeholder="Planta">
+<input id="ph" type="number" step="0.1" placeholder="pH"><input id="temp" type="number" step="0.1" placeholder="Temperatura">
+<input id="cloro" type="number" step="0.1" placeholder="Cloro"><input id="turb" type="number" step="0.1" placeholder="Turbidez">
+<button onclick="guardar()">Guardar</button></div>
+
+<div id="lista" class="v card" style="display:none"><h3>Registros</h3><div id="tabla"></div></div>
+
+<div id="users" class="v card" style="display:none"><h3>Usuarios</h3><div id="ulist"></div></div>
+
+<div id="cfg" class="v card" style="display:none"><h3>Limites</h3>
+<input id="phMin" placeholder="pH Min"><input id="phMax" placeholder="pH Max">
+<button onclick="saveCfg()">Guardar</button></div>
+
+<div id="rep" class="v card" style="display:none"><h3>Reporte</h3><button onclick="window.print()">Imprimir / PDF</button></div>
 </div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-let users=[{u:"supervisor",p:"1234",n:"Supervisor",r:"supervisor"},{u:"javier",p:"1234",n:"Javier Roa",r:"operador"}];
-let regs=[];let cfg={phMin:6,phMax:10,temp:35,sol30:400,sol60:500};let me=null;let chart=null;
-function entrar(){let user=document.getElementById('txtUser').value.trim().toLowerCase();let pass=document.getElementById('txtPass').value.trim();let f=users.find(x=>x.u==user&&x.p==pass);if(!f){alert('Incorrecto');return}me=f;document.getElementById('loginBox').style.display='none';document.getElementById('appBox').style.display='block';document.getElementById('who').innerText='Hola '+f.n;if(f.r!='supervisor')document.getElementById('supMenu').style.display='none';render()}
-function view(id){document.querySelectorAll('.v').forEach(e=>e.style.display='none');document.getElementById(id).style.display='block';if(id=='dash')draw()}
-function v(id){return parseFloat(document.getElementById(id).value)||0}
-function save(est){let r={id:Date.now(),planta:document.getElementById('planta').value,fecha:document.getElementById('fecha').value,operador:me.n,estado:est,phFinal:v('phFinal'),dqoFinal:v('dqoFinal'),tempEc:v('tempEc'),sol30:v('sol30'),sol60:v('sol60'),volTratado:v('reactorFin')-v('reactorIni'),alertas:[]};if(r.phFinal<cfg.phMin||r.phFinal>cfg.phMax)r.alertas.push('pH FUERA DE RANGO');if(r.sol30>cfg.sol30||r.sol60>cfg.sol60)r.alertas.push('PURGAR');regs.push(r);alert('Guardado');render()}
-function render(){document.getElementById('rows').innerHTML=regs.map(r=>'<div class="card"><b>'+r.planta+'</b> '+r.fecha+' '+r.operador+' '+r.estado+'<br>pH:'+r.phFinal+' DQO:'+r.dqoFinal+' Sol:'+r.sol30+'/'+r.sol60+' Vol:'+r.volTratado+'<br><b style="color:red">'+r.alertas.join(' | ')+'</b></div>').join('');document.getElementById('repT').innerHTML=document.getElementById('rows').innerHTML}
-function addUser(){users.push({u:document.getElementById('nu').value,p:document.getElementById('np').value,n:document.getElementById('nn').value,r:'operador'});alert('Agregado')}
-function saveCfg(){cfg={phMin:+document.getElementById('c1').value,phMax:+document.getElementById('c2').value,temp:+document.getElementById('c3').value,sol30:+document.getElementById('c4').value,sol60:+document.getElementById('c5').value};alert('Guardado')}
-function draw(){if(typeof Chart=='undefined')return;let ctx=document.getElementById('ch');if(chart)chart.destroy();let k=document.getElementById('param').value;chart=new Chart(ctx,{type:document.getElementById('tipo').value,data:{labels:regs.map(r=>r.fecha),[STRIPPED]
+let users=[{u:"supervisor",p:"1234",n:"Supervisor"},{u:"operador",p:"1234",n:"Operador"}];
+let regs=JSON.parse(localStorage.getItem("regs")||"[]");
+let cfg=JSON.parse(localStorage.getItem("cfg")||'{"phMin":6,"phMax":10}');
+function login(){let u=document.getElementById("u").value,p=document.getElementById("p").value;
+let f=users.find(x=>x.u==u&&x.p==p);if(f){loginBox.style.display="none";appBox.style.display="block";render()}else err.innerText="Usuario o clave incorrecta"}
+function show(id){document.querySelectorAll(".v").forEach(e=>e.style.display="none");document.getElementById(id).style.display="block";render()}
+function guardar(){regs.push({fecha:fecha.value,planta:planta.value,ph:ph.value,temp:temp.value,cloro:cloro.value,turb:turb.value});localStorage.setItem("regs",JSON.stringify(regs));alert("Guardado");show('lista')}
+function saveCfg(){cfg={phMin:phMin.value,phMax:phMax.value};localStorage.setItem("cfg",JSON.stringify(cfg));alert("Guardado")}
+function render(){
+tabla.innerHTML="<table><tr><th>Fecha</th><th>Planta</th><th>pH</th><th>Temp</th></tr>"+regs.map(r=>`<tr><td>${r.fecha}</td><td>${r.planta}</td><td>${r.ph}</td><td>${r.temp}</td></tr>`).join("")+"</table>";
+ulist.innerHTML=users.map(x=>x.u+" - "+x.n).join("<br>");
+kpis.innerHTML="Total registros: "+regs.length;
+if(window.myChart)myChart.destroy();
+myChart=new Chart(chart,{type:"line",data:{labels:regs.map(r=>r.fecha),datasets:[{label:"pH",data:regs.map(r=>r.ph)},{label:"Temperatura",data:regs.map(r=>r.temp)}]}});
+}
 </script></body></html>
