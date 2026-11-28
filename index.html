@@ -1,105 +1,24 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AquaPro RILES</title>
-<style>
-body{font-family:Arial;background:#eaf6ff;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;margin:0;padding:15px;box-sizing:border-box}
-.card{background:white;padding:20px;border-radius:15px;width:100%;max-width:450px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
-h2,h3{color:#007bff;text-align:center}
-input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
-button{width:100%;padding:14px;background:#007bff;color:white;border:none;border-radius:10px;font-size:16px;margin-top:8px}
-.btn2{background:#28a745}
-#err{color:red;text-align:center}
-.item{background:#f1f8ff;padding:12px;margin:10px 0;border-radius:10px;text-align:left;font-size:14px}
-label{font-weight:bold;font-size:14px}
-</style>
-</head>
-<body>
-<div class="card" id="loginBox">
-<h2>AquaPro - RILES</h2>
-<input type="text" id="user" placeholder="Usuario">
-<input type="password" id="pass" placeholder="Clave">
-<button onclick="doLogin()">Entrar</button>
-<p id="err"></p>
-</div>
-
-<div class="card" id="panelBox" style="display:none">
-<h2>Control Diario RILES</h2>
-
-<label>Fecha</label>
-<input type="date" id="fecha">
-<label>Planta / Cliente</label>
-<input type="text" id="planta" placeholder="Nombre de la planta">
-<label>Caudal (m3/dia)</label>
-<input type="number" id="caudal" placeholder="Ej: 120">
-<label>pH Entrada</label>
-<input type="number" step="0.1" id="phIn" placeholder="Ej: 7.2">
-<label>pH Salida</label>
-<input type="number" step="0.1" id="phOut" placeholder="Ej: 7.0">
-<label>Temperatura (°C)</label>
-<input type="number" step="0.1" id="temp" placeholder="Ej: 18">
-<label>Coagulante (L/dia)</label>
-<input type="number" step="0.1" id="coag" placeholder="Dosis">
-<label>Floculante (L/dia)</label>
-<input type="number" step="0.1" id="floc" placeholder="Dosis">
-<label>Observaciones</label>
-<textarea id="obs" placeholder="Novedades del turno"></textarea>
-
-<button class="btn2" onclick="guardarControl()">Guardar Control Diario</button>
-<p id="msg" style="color:green;text-align:center"></p>
-
-<h3>Historial</h3>
-<div id="lista"></div>
-<button onclick="location.reload()">Salir</button>
-</div>
-
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AquaTreatment</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><style>body{font-family:Arial;margin:0;background:#eef2f7}.side{background:#1e3a5f;color:#fff;padding:15px}.main{padding:15px}.card{background:#fff;padding:15px;border-radius:12px;margin:10px 0}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;padding:10px;border-radius:8px;margin:3px}.ok{background:#16a34a}.no{background:#dc2626}.sec{background:#64748b}.bad{background:#fecaca;border:2px solid red}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border:1px solid #ddd;padding:5px}</style></head><body>
+<div id="loginBox" class="card"><h2>💧 AquaTreatment</h2><input id="txtUser" placeholder="Usuario"><input id="txtPass" type="password" placeholder="Clave"><button onclick="entrar()">Entrar</button><p>Supervisor: supervisor / 1234<br>Operador: javier / 1234</p></div>
+<div id="appBox" style="display:none"><div class="side"><b id="who"></b><br><button onclick="view('dash')">Panel</button><button onclick="view('nuevo')">Nuevo</button><button onclick="view('lista')">Registros</button><span id="supMenu"><button onclick="view('users')">Operadores</button><button onclick="view('cfg')">Alertas</button><button onclick="view('rep')">Informe</button></span></div>
+<div class="main">
+<div id="dash" class="v card"><h3>Gráficos Supervisor</h3><select id="param" onchange="draw()"><option value="phFinal">pH Final</option><option value="dqoFinal">DQO</option><option value="tempEc">Temperatura</option><option value="sol30">Sólidos 30</option><option value="sol60">Sólidos 60</option><option value="volTratado">Volumen Tratado</option></select><select id="tipo" onchange="draw()"><option value="bar">Barras</option><option value="line">Líneas</option></select><canvas id="ch"></canvas></div>
+<div id="nuevo" class="v card" style="display:none"><h3>Nuevo Registro</h3><select id="planta"><option>Vitapro AS</option><option>Vitapro RILes</option></select><input id="fecha" type="date"><select id="turno"><option>Día</option><option>Noche</option></select><h4>Volumen m³</h4><input id="reactorIni" type="number" placeholder="Reactor Inicio"><input id="reactorFin" type="number" placeholder="Reactor Fin"><h4>Mediciones</h4><input id="phFinal" type="number" step="0.1" placeholder="pH Descarga Final"><input id="dqoFinal" type="number" placeholder="DQO Final"><input id="tempEc" type="number" placeholder="Temperatura Ecualizador"><h4>Sólidos</h4><input id="sol30" type="number" placeholder="30 min"><input id="sol60" type="number" placeholder="60 min"><p id="alerta" style="color:red;font-weight:bold"></p><button class="sec" onclick="save('Borrador')">Borrador</button><button onclick="save('Enviado')">Enviar al Supervisor</button></div>
+<div id="lista" class="v card" style="display:none"><h3>Registros</h3><div id="rows"></div></div>
+<div id="users" class="v card" style="display:none"><h3>Agregar Operador</h3><input id="nu" placeholder="Usuario"><input id="np" placeholder="Clave"><input id="nn" placeholder="Nombre"><button onclick="addUser()">Agregar</button><div id="ulist"></div></div>
+<div id="cfg" class="v card" style="display:none"><h3>Alertas</h3><label>pH min</label><input id="c1" type="number" value="6"><label>pH max</label><input id="c2" type="number" value="10"><label>Temp max</label><input id="c3" type="number" value="35"><label>Sólidos 30 purga sobre</label><input id="c4" type="number" value="400"><label>Sólidos 60 purga sobre</label><input id="c5" type="number" value="500"><button onclick="saveCfg()">Guardar</button></div>
+<div id="rep" class="v card" style="display:none"><h3>Informe 1 Hoja</h3><button onclick="window.print()">Imprimir/PDF</button><div id="repT"></div></div>
+</div></div>
 <script>
-document.getElementById('fecha').valueAsDate=new Date();
-function doLogin(){
-  var u=document.getElementById('user').value.trim();
-  var p=document.getElementById('pass').value.trim();
-  if(u=='supervisor' && p=='admin123'){
-    document.getElementById('loginBox').style.display='none';
-    document.getElementById('panelBox').style.display='block';
-    mostrar();
-  } else {
-    document.getElementById('err').innerText='Usuario o clave incorrecta';
-  }
-}
-function guardarControl(){
-  var planta=document.getElementById('planta').value.trim();
-  if(planta==''){
-    document.getElementById('msg').innerText='Escribe la planta';
-    return;
-  }
-  var reg={
-    fecha:document.getElementById('fecha').value,
-    planta:planta,
-    caudal:document.getElementById('caudal').value,
-    phIn:document.getElementById('phIn').value,
-    phOut:document.getElementById('phOut').value,
-    temp:document.getElementById('temp').value,
-    coag:document.getElementById('coag').value,
-    floc:document.getElementById('floc').value,
-    obs:document.getElementById('obs').value
-  };
-  var datos=JSON.parse(localStorage.getItem('controles')||'[]');
-  datos.push(reg);
-  localStorage.setItem('controles',JSON.stringify(datos));
-  document.getElementById('msg').innerText='Control guardado correctamente';
-  mostrar();
-}
-function mostrar(){
-  var datos=JSON.parse(localStorage.getItem('controles')||'[]');
-  var html='';
-  for(var i=datos.length-1;i>=0;i--){
-    var d=datos[i];
-    html+='<div class="item"><b>'+d.planta+'</b> - '+d.fecha+'<br>Caudal: '+d.caudal+' m3/d<br>pH In: '+d.phIn+' | pH Out: '+d.phOut+' | Temp: '+d.temp+'°C<br>Coag: '+d.coag+' L | Floc: '+d.floc+' L<br>'+d.obs+'</div>';
-  }
-  document.getElementById('lista').innerHTML=html;
-}
-</script>
-</body>
-</html>
+let users=[{u:"supervisor",p:"1234",n:"Supervisor",r:"supervisor"},{u:"javier",p:"1234",n:"Javier Roa",r:"operador"}];
+let regs=[];let cfg={phMin:6,phMax:10,temp:35,sol30:400,sol60:500};let me=null;let chart=null;
+function entrar(){let user=document.getElementById('txtUser').value.trim().toLowerCase();let pass=document.getElementById('txtPass').value.trim();let f=users.find(x=>x.u==user&&x.p==pass);if(!f){alert('Usuario o clave incorrecta');return}me=f;document.getElementById('loginBox').style.display='none';document.getElementById('appBox').style.display='block';document.getElementById('who').innerText='Hola '+f.n;if(f.r!='supervisor')document.getElementById('supMenu').style.display='none';render()}
+function view(id){document.querySelectorAll('.v').forEach(e=>e.style.display='none');document.getElementById(id).style.display='block';if(id=='dash')draw()}
+function v(id){return parseFloat(document.getElementById(id).value)||0}
+function save(est){let r={id:Date.now(),planta:document.getElementById('planta').value,fecha:document.getElementById('fecha').value,operador:me.n,estado:est,phFinal:v('phFinal'),dqoFinal:v('dqoFinal'),tempEc:v('tempEc'),sol30:v('sol30'),sol60:v('sol60'),volTratado:v('reactorFin')-v('reactorIni'),alertas:[]};if(r.phFinal<cfg.phMin||r.phFinal>cfg.phMax)r.alertas.push('pH FUERA DE RANGO');if(r.sol30>cfg.sol30||r.sol60>cfg.sol60)r.alertas.push('PURGAR OBLIGATORIO');regs.push(r);alert('Guardado como '+est);render()}
+function render(){document.getElementById('rows').innerHTML=regs.map(r=>'<div class="card"><b>'+r.planta+'</b> '+r.fecha+' '+r.operador+' - '+r.estado+'<br>pH:'+r.phFinal+' DQO:'+r.dqoFinal+' Sol:'+r.sol30+'/'+r.sol60+' Vol:'+r.volTratado+'<br><b style="color:red">'+r.alertas.join(' | ')+'</b></div>').join('')}
+function addUser(){users.push({u:document.getElementById('nu').value,p:document.getElementById('np').value,n:document.getElementById('nn').value,r:'operador'});alert('Operador agregado')}
+function saveCfg(){cfg={phMin:+document.getElementById('c1').value,phMax:+document.getElementById('c2').value,temp:+document.getElementById('c3').value,sol30:+document.getElementById('c4').value,sol60:+document.getElementById('c5').value};alert('Alertas guardadas')}
+function draw(){if(typeof Chart=='undefined')return;let ctx=document.getElementById('ch');if(chart)chart.destroy();let k=document.getElementById('param').value;chart=new Chart(ctx,{type:document.getElementById('tipo').value,data:{labels:regs.map(r=>r.fecha),datasets:[{label:k,data:regs.map(r=>r[k]),backgroundColor:'rgba(37,99,235,0.6)'}]}})}
+</script></body></html>
