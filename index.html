@@ -1,66 +1,51 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AguaPro</title>
+<title>Aqua Pro Control Total</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body{font-family:Arial;background:#eef6fb;margin:0}
-.card{background:#fff;margin:15px;padding:15px;border-radius:12px;box-shadow:0 2px 8px #0002}
-input,button,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box}
-button{background:#0288d1;color:#fff;border:none;font-weight:bold}
-.nav{display:flex;gap:5px;flex-wrap:wrap;background:#01579b;padding:10px}
-.nav button{width:auto;background:#0288d1}
-h2,h3{color:#01579b;text-align:center}
-table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px;font-size:13px}
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#e8f1f8;color:#123}
+header{background:#154a7a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px}.online{font-size:13px}
+nav{display:flex;gap:6px;overflow:auto;background:#0f3a61;padding:8px}
+nav button{background:#1e6bb8;color:#fff;border:0;padding:8px 12px;border-radius:6px;white-space:nowrap}
+main{padding:12px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card,.box{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px #0002}
+.badge{float:right;padding:3px 8px;border-radius:12px;color:#fff;font-size:11px}
+.n{background:#22c55e}.p{background:#f59e0b}.a{background:#ef4444}
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}@media(min-width:800px){.grid{grid-template-columns:2fr 1fr}}
+table{width:100%;border-collapse:collapse;font-size:12px}th{background:#154a7a;color:#fff;padding:6px}td{padding:6px;border-bottom:1px solid #ddd;text-align:center}
+.alerta{border:1px solid #f3c;padding:10px;border-radius:8px;margin:8px 0;background:#fff7ed}
+canvas{height:120px!important;width:100%!important}
+.btn{background:#1677ff;color:#fff;border:0;padding:10px;border-radius:6px;width:100%;margin-top:6px}
 </style></head><body>
-
-<div id="loginBox" class="card"><h2>AguaPro</h2>
-<input id="u" placeholder="Usuario"><input id="p" type="password" placeholder="Clave">
-<button onclick="login()">Entrar</button><p id="err" style="color:red"></p></div>
-
-<div id="appBox" style="display:none">
-<div class="nav">
-<button onclick="show('dash')">Dashboard</button>
-<button onclick="show('nuevo')">Nuevo Registro</button>
-<button onclick="show('lista')">Registros</button>
-<button onclick="show('users')">Usuarios</button>
-<button onclick="show('cfg')">Configuracion</button>
-<button onclick="show('rep')">Reporte</button>
-<button onclick="location.reload()">Salir</button>
-</div>
-<div class="main">
-<div id="dash" class="v card"><h3>Graficos</h3><canvas id="chart"></canvas><div id="kpis"></div></div>
-
-<div id="nuevo" class="v card" style="display:none"><h3>Nuevo Registro</h3>
-<input id="fecha" type="date"><input id="planta" placeholder="Planta">
-<input id="ph" type="number" step="0.1" placeholder="pH"><input id="temp" type="number" step="0.1" placeholder="Temperatura">
-<input id="cloro" type="number" step="0.1" placeholder="Cloro"><input id="turb" type="number" step="0.1" placeholder="Turbidez">
-<button onclick="guardar()">Guardar</button></div>
-
-<div id="lista" class="v card" style="display:none"><h3>Registros</h3><div id="tabla"></div></div>
-
-<div id="users" class="v card" style="display:none"><h3>Usuarios</h3><div id="ulist"></div></div>
-
-<div id="cfg" class="v card" style="display:none"><h3>Limites</h3>
-<input id="phMin" placeholder="pH Min"><input id="phMax" placeholder="pH Max">
-<button onclick="saveCfg()">Guardar</button></div>
-
-<div id="rep" class="v card" style="display:none"><h3>Reporte</h3><button onclick="window.print()">Imprimir / PDF</button></div>
+<header><b>💧 Aqua Pro<br><small>Control Total</small></b><span class="online">🔔 Supervisor • Online ⚙️</span></header>
+<nav><button>Dashboard</button><button>Plantas</button><button>Monitoreo</button><button>Alertas</button><button>Reportes</button><button>Configuración</button><button>Ayuda</button></nav>
+<main>
+<h2>Panel de Supervisor</h2><p>Monitoreo en tiempo real de plantas de tratamiento • Actualizado hoy 14:32</p>
+<h3>Plantas - Estado General</h3>
+<div class="cards" id="cards"></div>
+<div class="grid">
+<div class="box"><h3>Resumen de Parámetros — Gráficos Semanales y Mensuales</h3>
+<b>DQO (mg/L)</b><canvas id="c1"></canvas><b>pH</b><canvas id="c2"></canvas><b>Cloruros (mg/L)</b><canvas id="c3"></canvas>
+<h3>Tabla de Parámetros Actuales</h3><table><thead><tr><th>Planta</th><th>DQO</th><th>pH</th><th>Cloruros</th><th>Estado</th><th>Actualización</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="box"><h3>Alertas del Sistema</h3>
+<div class="alerta">⚠️ <b>Sólidos mayor a 550</b><br>Purga Recomendada<br>Planta Invermar registró 580 mg/L</div>
+<div class="alerta">⚠️ <b>Temperatura mayor a 50</b><br>Alerta Invermar temperatura 52°C — Activar protocolo de enfriamiento</div>
+<div class="alerta">⚠️ <b>pH Fuera de Rango</b><br>Vitapro Riles pH 6.4<br>Ajustar dosificación de neutralizante</div>
+<button class="btn" onclick="window.print()">⬇ Exportar Reporte PDF</button>
+<button class="btn" style="background:#fff;color:#123;border:1px solid #ccc" onclick="location.reload()">↻ Actualizar Datos</button>
 </div></div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<p style="font-size:12px;color:#555">Estado del Sistema: ● Todos los sistemas operativos • Versión 2.1.0 - Octubre 2024</p>
+</main>
 <script>
-let users=[{u:"supervisor",p:"1234",n:"Supervisor"},{u:"operador",p:"1234",n:"Operador"}];
-let regs=JSON.parse(localStorage.getItem("regs")||"[]");
-let cfg=JSON.parse(localStorage.getItem("cfg")||'{"phMin":6,"phMax":10}');
-function login(){let u=document.getElementById("u").value,p=document.getElementById("p").value;
-let f=users.find(x=>x.u==u&&x.p==p);if(f){loginBox.style.display="none";appBox.style.display="block";render()}else err.innerText="Usuario o clave incorrecta"}
-function show(id){document.querySelectorAll(".v").forEach(e=>e.style.display="none");document.getElementById(id).style.display="block";render()}
-function guardar(){regs.push({fecha:fecha.value,planta:planta.value,ph:ph.value,temp:temp.value,cloro:cloro.value,turb:turb.value});localStorage.setItem("regs",JSON.stringify(regs));alert("Guardado");show('lista')}
-function saveCfg(){cfg={phMin:phMin.value,phMax:phMax.value};localStorage.setItem("cfg",JSON.stringify(cfg));alert("Guardado")}
-function render(){
-tabla.innerHTML="<table><tr><th>Fecha</th><th>Planta</th><th>pH</th><th>Temp</th></tr>"+regs.map(r=>`<tr><td>${r.fecha}</td><td>${r.planta}</td><td>${r.ph}</td><td>${r.temp}</td></tr>`).join("")+"</table>";
-ulist.innerHTML=users.map(x=>x.u+" - "+x.n).join("<br>");
-kpis.innerHTML="Total registros: "+regs.length;
-if(window.myChart)myChart.destroy();
-myChart=new Chart(chart,{type:"line",data:{labels:regs.map(r=>r.fecha),datasets:[{label:"pH",data:regs.map(r=>r.ph)},{label:"Temperatura",data:regs.map(r=>r.temp)}]}});
-}
+let plantas=[
+{nombre:"Salmofu",estado:"Normal",cls:"n",txt:"Operación normal",caudal:120,temp:28,dqo:320,ph:7.2,cl:210,hora:"Hoy 14:30"},
+{nombre:"Planta Alcahue",estado:"Precaución",cls:"p",txt:"Turbidez elevada",caudal:95,temp:33,dqo:410,ph:7.5,cl:360,hora:"Hoy 14:28"},
+{nombre:"Planta Invermar",estado:"Alerta",cls:"a",txt:"Cloruros altos",caudal:110,temp:36,dqo:480,ph:7.8,cl:580,hora:"Hoy 14:25"},
+{nombre:"Vitapro AS",estado:"Normal",cls:"n",txt:"Operación normal",caudal:140,temp:27,dqo:295,ph:7.1,cl:195,hora:"Hoy 14:31"},
+{nombre:"Vitapro Riles",estado:"Precaución",cls:"p",txt:"pH fuera de rango",caudal:88,temp:31,dqo:430,ph:6.4,cl:390,hora:"Hoy 14:27"}];
+cards.innerHTML=plantas.map(p=>`<div class="card"><span class="badge ${p.cls}">${p.estado}</span><b>${p.nombre}</b><p>Estado:<br>${p.txt}</p><small>💧 Caudal: ${p.caudal} m³/h<br>🌡️ Temp: ${p.temp}°C</small></div>`).join('');
+tbody.innerHTML=plantas.map(p=>`<tr><td>${p.nombre}</td><td>${p.dqo}</td><td>${p.ph}</td><td>${p.cl}</td><td><span class="badge ${p.cls}">${p.estado}</span></td><td>${p.hora}</td></tr>`).join('');
+function chart(id,data,label){new Chart(document.getElementById(id),{type:'line',data:{labels:['Sem 1','Sem 2','Sem 3','Sem 4'],datasets:[{label,data,borderColor:'#1677ff',tension:.3}]},options:{plugins:{legend:{display:false}}}})}
+chart('c1',[300,350,320,410],'DQO');chart('c2',[7.1,7.4,7.0,7.5],'pH');chart('c3',[200,280,340,390],'Cloruros');
 </script></body></html>
