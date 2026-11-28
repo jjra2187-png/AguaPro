@@ -3,49 +3,71 @@
 <title>Aqua Pro Control Total</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 *{box-sizing:border-box}body{font-family:Arial;margin:0;background:#e8f1f8;color:#123}
-header{background:#154a7a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:20px}.online{font-size:13px}
-nav{display:flex;gap:6px;overflow:auto;background:#0f3a61;padding:8px}
-nav button{background:#1e6bb8;color:#fff;border:0;padding:8px 12px;border-radius:6px;white-space:nowrap}
-main{padding:12px;max-width:1100px;margin:auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+header{background:#154a7a;color:#fff;padding:12px;display:flex;justify-content:space-between}
+nav{display:flex;gap:6px;overflow:auto;background:#0f3a61;padding:8px}nav button{background:#1e6bb8;color:#fff;border:0;padding:8px;border-radius:6px;white-space:nowrap}
+main{padding:12px;max-width:1100px;margin:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .card,.box{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px #0002}
-.badge{float:right;padding:3px 8px;border-radius:12px;color:#fff;font-size:11px}
-.n{background:#22c55e}.p{background:#f59e0b}.a{background:#ef4444}
-.grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}@media(min-width:800px){.grid{grid-template-columns:2fr 1fr}}
+.badge{float:right;padding:3px 8px;border-radius:12px;color:#fff;font-size:11px}.n{background:#22c55e}.p{background:#f59e0b}.a{background:#ef4444}
+input,select{width:100%;padding:8px;margin:4px 0;border:1px solid #ccc;border-radius:6px}
+.btn{background:#1677ff;color:#fff;border:0;padding:9px;border-radius:6px;width:100%;margin:4px 0}.btn2{background:#22c55e}.btn3{background:#ef4444}
 table{width:100%;border-collapse:collapse;font-size:12px}th{background:#154a7a;color:#fff;padding:6px}td{padding:6px;border-bottom:1px solid #ddd;text-align:center}
-.alerta{border:1px solid #f3c;padding:10px;border-radius:8px;margin:8px 0;background:#fff7ed}
-canvas{height:120px!important;width:100%!important}
-.btn{background:#1677ff;color:#fff;border:0;padding:10px;border-radius:6px;width:100%;margin-top:6px}
+.alerta{font-size:12px;padding:7px;border-radius:6px;margin:6px 0;background:#fff7ed;border:1px solid #fdba74}
+canvas{height:140px!important;width:100%!important}
 </style></head><body>
-<header><b>💧 Aqua Pro<br><small>Control Total</small></b><span class="online">🔔 Supervisor • Online ⚙️</span></header>
-<nav><button>Dashboard</button><button>Plantas</button><button>Monitoreo</button><button>Alertas</button><button>Reportes</button><button>Configuración</button><button>Ayuda</button></nav>
+<header><b>💧 Aqua Pro Control Total</b><span>Supervisor</span></header>
+<nav><button onclick="ver('panel')">Panel Supervisor</button><button onclick="ver('editar')">✏️ Editar Plantas</button><button onclick="ver('graficos')">Gráficos</button><button onclick="ver('alertas')">Alertas</button></nav>
 <main>
-<h2>Panel de Supervisor</h2><p>Monitoreo en tiempo real de plantas de tratamiento • Actualizado hoy 14:32</p>
-<h3>Plantas - Estado General</h3>
-<div class="cards" id="cards"></div>
-<div class="grid">
-<div class="box"><h3>Resumen de Parámetros — Gráficos Semanales y Mensuales</h3>
+
+<section id="panel">
+<h2>Panel de Supervisor</h2><p>Monitoreo en tiempo real • <span id="fecha"></span></p>
+<h3>Plantas - Estado General</h3><div class="cards" id="cards"></div>
+<div class="box" style="margin-top:10px"><h3>Tabla de Parámetros Actuales</h3><table><thead><tr><th>Planta</th><th>Operador</th><th>DQO</th><th>pH</th><th>Cloruros</th><th>Estado</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="box" style="margin-top:10px"><h3>Alertas</h3><div id="alertasMini"></div></div>
+</section>
+
+<section id="editar" style="display:none">
+<h2>✏️ Editar / Agregar Planta</h2><div class="box">
+<input id="nombre" placeholder="Nombre de la planta"><input id="operador" placeholder="Nombre del operador">
+<select id="estado"><option>Normal</option><option>Precaución</option><option>Alerta</option></select>
+<input id="txt" placeholder="Estado: Ej. Operación normal, Turbidez elevada">
+<input id="caudal" type="number" placeholder="Caudal m3/h"><input id="temp" type="number" placeholder="Temperatura °C">
+<input id="dqo" type="number" placeholder="DQO mg/L"><input id="ph" type="number" step="0.1" placeholder="pH"><input id="cl" type="number" placeholder="Cloruros mg/L">
+<button class="btn btn2" onclick="guardarPlanta()">💾 Guardar Planta</button>
+<button class="btn" onclick="nueva()">+ Nueva Planta</button>
+</div><div id="listaEditar"></div>
+</section>
+
+<section id="graficos" style="display:none"><h2>Resumen de Parámetros</h2><div class="box">
+<label>Tipo de gráfico</label><select id="tipo" onchange="dibujar()"><option value="line">Líneas</option><option value="bar">Barras</option><option value="pie">Torta</option></select>
 <b>DQO (mg/L)</b><canvas id="c1"></canvas><b>pH</b><canvas id="c2"></canvas><b>Cloruros (mg/L)</b><canvas id="c3"></canvas>
-<h3>Tabla de Parámetros Actuales</h3><table><thead><tr><th>Planta</th><th>DQO</th><th>pH</th><th>Cloruros</th><th>Estado</th><th>Actualización</th></tr></thead><tbody id="tbody"></tbody></table></div>
-<div class="box"><h3>Alertas del Sistema</h3>
-<div class="alerta">⚠️ <b>Sólidos mayor a 550</b><br>Purga Recomendada<br>Planta Invermar registró 580 mg/L</div>
-<div class="alerta">⚠️ <b>Temperatura mayor a 50</b><br>Alerta Invermar temperatura 52°C — Activar protocolo de enfriamiento</div>
-<div class="alerta">⚠️ <b>pH Fuera de Rango</b><br>Vitapro Riles pH 6.4<br>Ajustar dosificación de neutralizante</div>
+</div></section>
+
+<section id="alertas" style="display:none"><h2>Alertas del Sistema</h2><div class="box">
+<input id="alertaTxt" placeholder="Escribe una alerta nueva"><button class="btn" onclick="agregarAlerta()">Agregar Alerta</button><div id="alertasFull"></div></div></section>
+
 <button class="btn" onclick="window.print()">⬇ Exportar Reporte PDF</button>
-<button class="btn" style="background:#fff;color:#123;border:1px solid #ccc" onclick="location.reload()">↻ Actualizar Datos</button>
-</div></div>
-<p style="font-size:12px;color:#555">Estado del Sistema: ● Todos los sistemas operativos • Versión 2.1.0 - Octubre 2024</p>
 </main>
 <script>
-let plantas=[
-{nombre:"Salmofu",estado:"Normal",cls:"n",txt:"Operación normal",caudal:120,temp:28,dqo:320,ph:7.2,cl:210,hora:"Hoy 14:30"},
-{nombre:"Planta Alcahue",estado:"Precaución",cls:"p",txt:"Turbidez elevada",caudal:95,temp:33,dqo:410,ph:7.5,cl:360,hora:"Hoy 14:28"},
-{nombre:"Planta Invermar",estado:"Alerta",cls:"a",txt:"Cloruros altos",caudal:110,temp:36,dqo:480,ph:7.8,cl:580,hora:"Hoy 14:25"},
-{nombre:"Vitapro AS",estado:"Normal",cls:"n",txt:"Operación normal",caudal:140,temp:27,dqo:295,ph:7.1,cl:195,hora:"Hoy 14:31"},
-{nombre:"Vitapro Riles",estado:"Precaución",cls:"p",txt:"pH fuera de rango",caudal:88,temp:31,dqo:430,ph:6.4,cl:390,hora:"Hoy 14:27"}];
-cards.innerHTML=plantas.map(p=>`<div class="card"><span class="badge ${p.cls}">${p.estado}</span><b>${p.nombre}</b><p>Estado:<br>${p.txt}</p><small>💧 Caudal: ${p.caudal} m³/h<br>🌡️ Temp: ${p.temp}°C</small></div>`).join('');
-tbody.innerHTML=plantas.map(p=>`<tr><td>${p.nombre}</td><td>${p.dqo}</td><td>${p.ph}</td><td>${p.cl}</td><td><span class="badge ${p.cls}">${p.estado}</span></td><td>${p.hora}</td></tr>`).join('');
-function chart(id,data,label){new Chart(document.getElementById(id),{type:'line',data:{labels:['Sem 1','Sem 2','Sem 3','Sem 4'],datasets:[{label,data,borderColor:'#1677ff',tension:.3}]},options:{plugins:{legend:{display:false}}}})}
-chart('c1',[300,350,320,410],'DQO');chart('c2',[7.1,7.4,7.0,7.5],'pH');chart('c3',[200,280,340,390],'Cloruros');
+let plantas=JSON.parse(localStorage.getItem('plantas')||'[{"nombre":"Salmofu","operador":"Operador 1","estado":"Normal","txt":"Operación normal","caudal":120,"temp":28,"dqo":320,"ph":7.2,"cl":210},{"nombre":"Planta Alcahue","operador":"Operador 2","estado":"Precaución","txt":"Turbidez elevada","caudal":95,"temp":33,"dqo":410,"ph":7.5,"cl":360},{"nombre":"Planta Invermar","operador":"Operador 3","estado":"Alerta","txt":"Cloruros altos","caudal":110,"temp":36,"dqo":480,"ph":7.8,"cl":580},{"nombre":"Vitapro AS","operador":"Operador 4","estado":"Normal","txt":"Operación normal","caudal":140,"temp":27,"dqo":295,"ph":7.1,"cl":195},{"nombre":"Vitapro Riles","operador":"Operador 5","estado":"Precaución","txt":"pH fuera de rango","caudal":88,"temp":31,"dqo":430,"ph":6.4,"cl":390}]');
+let alertas=JSON.parse(localStorage.getItem('alertas')||'["Planta Invermar: Sólidos 580 mg/L","Vitapro Riles: pH 6.4 fuera de rango"]');
+let editando=-1,charts=[];
+fecha.textContent=new Date().toLocaleString();
+function ver(id){['panel','editar','graficos','alertas'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';render();if(id=='graficos')dibujar()}
+function clase(e){return e=='Normal'?'n':e=='Alerta'?'a':'p'}
+function render(){
+cards.innerHTML=plantas.map(p=>`<div class="card"><span class="badge ${clase(p.estado)}">${p.estado}</span><b>${p.nombre}</b><p>${p.txt}</p><small>👤 ${p.operador}<br>💧 Caudal: ${p.caudal} m³/h<br>🌡️ Temp: ${p.temp}°C</small></div>`).join('');
+tbody.innerHTML=plantas.map(p=>`<tr><td>${p.nombre}</td><td>${p.operador}</td><td>${p.dqo}</td><td>${p.ph}</td><td>${p.cl}</td><td><span class="badge ${clase(p.estado)}">${p.estado}</span></td></tr>`).join('');
+listaEditar.innerHTML=plantas.map((p,i)=>`<div class="card" style="margin:6px 0"><b>${p.nombre}</b> - ${p.operador}<button class="btn" onclick="editar(${i})">✏️ Editar</button><button class="btn btn3" onclick="borrar(${i})">🗑 Borrar</button></div>`).join('');
+let html=alertas.map((a,i)=>`<div class="alerta">⚠️ ${a} <button onclick="borrarAlerta(${i})">x</button></div>`).join('');
+alertasMini.innerHTML=html;alertasFull.innerHTML=html;
+}
+function guardarPlanta(){let p={nombre:nombre.value,operador:operador.value,estado:estado.value,txt:txt.value,caudal:+caudal.value,temp:+temp.value,dqo:+dqo.value,ph:+ph.value,cl:+cl.value};if(editando>=0)plantas[editando]=p;else plantas.push(p);localStorage.setItem('plantas',JSON.stringify(plantas));editando=-1;alert('Guardado');ver('panel')}
+function editar(i){editando=i;let p=plantas[i];nombre.value=p.nombre;operador.value=p.operador;estado.value=p.estado;txt.value=p.txt;caudal.value=p.caudal;temp.value=p.temp;dqo.value=p.dqo;ph.value=p.ph;cl.value=p.cl;ver('editar');window.scrollTo(0,0)}
+function nueva(){editando=-1;document.querySelectorAll('#editar input').forEach(x=>x.value='')}
+function borrar(i){if(confirm('¿Borrar planta?')){plantas.splice(i,1);localStorage.setItem('plantas',JSON.stringify(plantas));render()}}
+function agregarAlerta(){alertas.push(alertaTxt.value);localStorage.setItem('alertas',JSON.stringify(alertas));render()}
+function borrarAlerta(i){alertas.splice(i,1);localStorage.setItem('alertas',JSON.stringify(alertas));render()}
+function dibujar(){charts.forEach(c=>c.destroy());charts=[];let t=tipo.value,labels=plantas.map(p=>p.nombre);
+[['c1','dqo','#1677ff'],['c2','ph','#22c55e'],['c3','cl','#f59e0b']].forEach(([id,k,color])=>{charts.push(new Chart(document.getElementById(id),{type:t,data:{labels,datasets:[{label:k,data:plantas.map(p=>p[k]),backgroundColor:color,borderColor:color}]},options:{plugins:{legend:{display:false}}}}))})}
+render();
 </script></body></html>
